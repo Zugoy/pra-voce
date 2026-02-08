@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cores</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+overflow:hidden;
+background:#111;
+}
+
+/* TELA INICIAL */
+.start{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(#3a3a3a,#111);
+}
+
+.cloud{
+font-size:90px;
+cursor:pointer;
+transition:.3s;
+}
+
+.cloud:active{
+transform:scale(.9);
+}
+
+/* EXPERIÊNCIA */
+.scene{
+position:fixed;
+width:100%;
+height:100%;
+display:none;
+overflow:hidden;
+}
+
+/* FUNDO */
+.background{
+position:absolute;
+width:100%;
+height:100%;
+transition:background 1.5s ease;
+z-index:0;
+}
+
+/* escurece rainbow */
+.overlay{
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.45);
+z-index:1;
+display:none;
+}
+
+/* chuva */
+.rain{
+position:absolute;
+width:2px;
+height:20px;
+background:rgba(255,255,255,.45);
+animation:rainFall linear infinite;
+z-index:2;
+}
+
+@keyframes rainFall{
+0%{transform:translateY(-100vh);}
+100%{transform:translateY(100vh);}
+}
+
+/* slides */
+#slides{
+position:absolute;
+width:100%;
+height:100%;
+z-index:3;
+overflow-y:auto;
+-webkit-overflow-scrolling:touch;
+padding:40px 24px 120px;
+}
+
+.slide{
+min-height:100%;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+}
+
+.text{
+color:#00a2ff;
+font-size:clamp(20px,5vw,30px);
+line-height:1.9;
+max-width:900px;
+text-align:center;
+text-shadow:0 8px 30px rgba(0,0,0,.95);
+}
+
+/* setas */
+.arrows{
+position:fixed;
+bottom:40px;
+width:100%;
+display:none;
+justify-content:space-between;
+padding:0 25px;
+z-index:5;
+}
+
+.arrow{
+width:62px;
+height:62px;
+border-radius:50%;
+background:rgba(0,0,0,.65);
+color:white;
+font-size:30px;
+display:flex;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+}
+
+</style>
+</head>
+<body>
+
+<div class="start" id="start">
+<div class="cloud" onclick="startExperience()">🌧️</div>
+</div>
+
+<div class="scene" id="scene">
+<div class="background" id="bg"></div>
+<div class="overlay" id="overlay"></div>
+<div id="slides"></div>
+
+<div class="arrows" id="arrows">
+<div class="arrow" onclick="prevSlide()">←</div>
+<div class="arrow" onclick="nextSlide()">→</div>
+</div>
+</div>
+
+<audio id="music" loop>
+<source src="musica.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+const slidesData = [
+
+{
+bg:"gray",
+text:`cores. algumas cores tem seus significados, e são essas cores que dão sentido e um pouco de vividez no dia a dia.`
+},
+
+{
+bg:"gray",
+text:`e você sabia que algumas pessoas exalam cores? em um mundo cada vez mais preto e cinza, algumas pessoas tendem a ter um diferencial em meio a tantas cores tristes. e pode ser até que o seu mundinho esteja meio cinza hoje, mas até os céus mais abertos às vezes se cobrem de nuvens. e eu não preciso ser nenhum meteorologista pra saber que dentro dessa pessoa que tem que se emoldurar com uma carapaça muito dura pra não mostrar suas fragilidades diante de tanto aspecto cinza em sua volta, observo camadas de cores em você. cores que até você pode desgostar, mas:`
+},
+
+{
+bg:"green",
+text:`você é um pouco de verde. verde porque existe essa positividade silenciosa em você, uma forma quase teimosa de continuar crescendo mesmo quando o solo não parece favorável e mesmo quando tentam putrefar sua casca. verde porque você tem essa capacidade rara de renovar ambientes, de trazer uma sensação de respiro como se perto de você as coisas lembrassem que ainda podem florescer.`
+},
+
+{
+bg:"blue",
+text:`mas você também é um pouco de azul. um azul profundo, como as ondas suaves do mar compondo toda a calmaria que existe em você, como se em você cada filamento de onda desse pra ver um pouco das madeixas de seus cabelos volumosos. sua presença às vezes organiza até o caos ao redor de um mar agitado, como um céu que se abre depois de dias nublados. e mesmo quando tudo parece confuso, existe algo no seu jeito que faz o mundo desacelerar por um instante por mais que a situação não esteja da forma que você mais queria.`
+},
+
+{
+bg:"yellow",
+text:`e tem o amarelo também. você uma vez me dedicou o amarelo. mas achei um injustiça não dizer o mesmo de você. o amarelo é reluzente, ele é minha cor favorita graças a você e sendo honesto, eu nem tinha uma cor favorita específica além de um... preto e vermelho. na verdade o amarelo só teve mais significado pra mim quando você esboçou um largo sorriso dizendo sobre essa cor. parecia que tinha redescoberto o mundo com um sorriso desse que parece refletir a própria luz solar. e de todas as cores, essa, apesar de você amar o vermelho, parece a que combina com toda a sua essência. você ilumina espaços sem perceber, e talvez nem note quantas vezes já foi luz no dia de alguém.`
+},
+
+{
+bg:"red",
+text:`e se existe vermelho, não é só intensidade. você tem uma intensidade surreal, e o escarlate ja se faz presente em você diariamente. você é tal qual aqueles vestidos em brilhos intensos de um vermelho que demarca toda a régua que teceu os seus mínimos detalhes, sejam tracejados do seu rosto até as mais bonitas curvas que existem em você, pairando até os pequenos detalhes dos recantos do seu sorriso diário. é totalmente a sua intensidade e a sua vontade de ser sempre melhor, e é ai que eu vejo que você sempre consegue ser um pouco melhor.`
+},
+
+{
+bg:"rainbow",
+text:`no meio de um mundo que insiste em se pintar de cinza, você não nasceu para ser ausência de cor. talvez, às vezes, as nuvens tentem esconder o que existe aí dentro, mas nuvens não apagam cores só as deixam esperando o momento certo de reaparecer.
+
+então se hoje o céu parecer fechado, você saiba que tempestades passam e quando passam, não levam as cores embora. na verdade, muitas vezes é depois da chuva que o mundo fica mais nítido.
+
+porque algumas pessoas apenas veem cores. outras são feitas delas.
+
+e você, definitivamente, é uma delas.`
+}
+
+];
+
+let current=0;
+
+function startExperience(){
+document.getElementById("start").style.display="none";
+document.getElementById("scene").style.display="block";
+document.getElementById("arrows").style.display="flex";
+
+createRain();
+createSlides();
+showSlide(0);
+
+document.getElementById("music").play().catch(()=>{});
+}
+
+function createRain(){
+for(let i=0;i<130;i++){
+const drop=document.createElement("div");
+drop.className="rain";
+drop.style.left=Math.random()*100+"vw";
+drop.style.animationDuration=(Math.random()+0.5)+"s";
+document.getElementById("scene").appendChild(drop);
+}
+}
+
+function setBackground(type){
+
+const bg=document.getElementById("bg");
+const overlay=document.getElementById("overlay");
+
+overlay.style.display="none";
+bg.style.animation="none";
+
+switch(type){
+
+case "green":
+bg.style.background="linear-gradient(160deg,#071d07,#020)";
+break;
+
+case "blue":
+bg.style.background="linear-gradient(160deg,#000d1f,#002b57)";
+break;
+
+case "yellow":
+bg.style.background="linear-gradient(160deg,#3d3200,#1a1400)";
+break;
+
+case "red":
+bg.style.background="linear-gradient(160deg,#160000,#3a0000)";
+break;
+
+case "rainbow":
+bg.style.background="linear-gradient(270deg, red, orange, yellow, green, cyan, blue, violet)";
+bg.style.backgroundSize="1400% 1400%";
+bg.style.animation="rainbowMove 12s ease infinite";
+overlay.style.display="block";
+break;
+
+default:
+bg.style.background="linear-gradient(#6b6b6b,#2b2b2b)";
+}
+}
+
+const style=document.createElement('style');
+style.innerHTML=`
+@keyframes rainbowMove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}`;
+document.head.appendChild(style);
+
+function createSlides(){
+
+const container=document.getElementById("slides");
+container.innerHTML="";
+
+slidesData.forEach((slide,i)=>{
+container.innerHTML+=`
+<div class="slide">
+<div class="text" id="text-${i}"></div>
+</div>`;
+});
+}
+
+function typeWriter(text,el){
+
+el.innerHTML="";
+let i=0;
+
+function typing(){
+if(i<text.length){
+el.innerHTML+=text.charAt(i);
+i++;
+
+document.getElementById("slides").scrollTop =
+document.getElementById("slides").scrollHeight;
+
+setTimeout(typing,40);
+}
+}
+
+typing();
+}
+
+function showSlide(index){
+
+const all=document.querySelectorAll(".slide");
+all.forEach(s=>s.style.display="none");
+
+all[index].style.display="flex";
+
+document.getElementById("slides").scrollTop=0;
+
+setBackground(slidesData[index].bg);
+
+typeWriter(slidesData[index].text,
+document.getElementById(`text-${index}`));
+}
+
+function nextSlide(){
+if(current<slidesData.length-1){
+current++;
+showSlide(current);
+}
+}
+
+function prevSlide(){
+if(current>0){
+current--;
+showSlide(current);
+}
+}
+
+/* swipe iphone */
+let startX=0;
+
+document.addEventListener("touchstart",e=>{
+startX=e.touches[0].clientX;
+});
+
+document.addEventListener("touchend",e=>{
+let endX=e.changedTouches[0].clientX;
+
+if(endX<startX-50) nextSlide();
+if(endX>startX+50) prevSlide();
+});
+
+</script>
+</body>
+</html>
